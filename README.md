@@ -6,53 +6,124 @@ A translation workspace by **Bakdaulet Begaliev**. Translate between English, Sp
 
 ## Try it immediately
 
-Extract the archive and open **demo.html** in a modern browser. Select **Product update**, choose a language and tone, and press **Translate**. Open **History** to restore a saved version. The standalone edition includes three hand-written multilingual examples and needs no account or network connection.
+Open `demo.html` in a modern browser. Select **Product update**, choose a language and tone, and press **Translate**. Open **History** to restore a saved version.
+
+The standalone edition includes multilingual examples and works without an account or API key.
 
 ## Run the application
 
-Use Node.js 22.14 or newer and npm.
+Use Node.js 22.14 or newer.
 
-```sh
+```bash
 npm ci
 npm run dev
 ```
 
-Open the URL printed by Next.js. The usual address is `http://localhost:3000`. To use port 3001 alongside the portfolio, run `npm run dev -- --port 3001`.
+Open the URL printed by Next.js, usually:
 
-## Translate your own text with OpenAI
+```text
+http://localhost:3000
+```
 
-1. In the project root, copy `.env.example` to `.env.local`.
-2. Set `OPENAI_API_KEY` to a key with access to the OpenAI API. Set `OPENAI_MODEL` if a different Chat Completions model is needed. The default is `gpt-4o-mini`.
-3. Restart the Next.js server. The mode indicator changes to **OpenAI mode**. Enter a passage of up to 4,000 characters and choose **Translate**.
+## Use LibreTranslate locally
 
-The live route sends the entered text and language instructions to OpenAI. The key is read only on the server. Usage is billed to the API account. The included standalone HTML always uses the local examples.
+LibreTranslate is the default provider and does not require a paid API key.
+
+Install it:
+
+```powershell
+py -m pip install libretranslate
+```
+
+Start the translation service in the first terminal:
+
+```powershell
+libretranslate
+```
+
+Create `.env.local` in the project root:
+
+```env
+TRANSLATION_PROVIDER=libretranslate
+LIBRETRANSLATE_URL=http://localhost:5000
+```
+
+Start the Next.js app in a second terminal:
+
+```powershell
+npm.cmd run dev
+```
+
+Open:
+
+```text
+http://localhost:3000
+```
+
+The interface should show **LibreTranslate mode**.
+
+## Optional OpenAI provider
+
+OpenAI can be used instead of LibreTranslate.
+
+Create `.env.local` with:
+
+```env
+TRANSLATION_PROVIDER=openai
+OPENAI_API_KEY=your_key_here
+OPENAI_MODEL=gpt-4o-mini
+```
+
+Restart the Next.js server after changing the provider.
+
+Never commit `.env.local` or publish an API key.
 
 ## What the desk supports
 
-- Five languages, both translation directions, and neutral, formal, or casual wording.
-- A side-by-side editor, language swap, clipboard copy, and Ctrl+Enter or Command+Enter from the source field.
-- The latest 20 successful translations in browser storage. Selecting one restores its text, language pair, and tone. **History → Clear history** removes local entries.
-- A visible explanation when example mode receives a custom passage. Provider timeouts, usage limits, and incomplete responses have dedicated error messages.
+- Five languages with translation in both directions.
+- Neutral, formal, and casual tone options.
+- Side-by-side source and translation editors.
+- Language swapping.
+- Clipboard copy.
+- Ctrl+Enter or Command+Enter to translate.
+- Browser history with the latest 20 successful translations.
+- Built-in example mode without an API key.
+- Local LibreTranslate mode.
+- Optional OpenAI mode.
+- Clear error messages for provider failures, timeouts, and rate limits.
 
 ## Implementation
 
-| File                                     | Responsibility                                          |
-| ---------------------------------------- | ------------------------------------------------------- |
-| `app/studio.tsx`                         | Editing, history, tone, and translation controls        |
-| `app/api/translate/route.ts`             | JSON endpoint and request handling                      |
-| `lib/translate.mjs`                      | Request validation and server-side provider integration |
-| `lib/catalog.mjs` and `lib/examples.mjs` | Multilingual sample data and lookup                     |
-| `scripts/build-demo.mjs`                 | Bundles the same React interface into an offline file   |
+| File | Responsibility |
+| --- | --- |
+| `app/studio.tsx` | Editing, history, tone, and translation controls |
+| `app/api/translate/route.ts` | JSON endpoint and provider selection |
+| `lib/translate.mjs` | Request validation and provider integrations |
+| `lib/catalog.mjs` | Supported languages, tones, and examples |
+| `lib/examples.mjs` | Built-in example lookup |
+| `scripts/build-demo.mjs` | Builds the offline demo file |
 
 ## Verify and build
 
-```sh
+```bash
 npm test
 npm run build
 npm run typecheck
-npm start
+npm run build:demo
 ```
 
-`npm test` runs the example corpus, request validation, and simulated provider responses, including timeout and quota cases. `npm run build:demo` regenerates `demo.html`. Embedded library and font notices are in `THIRD-PARTY-NOTICES.txt`.
+`npm test` checks the multilingual examples, request validation, and provider error handling.
 
-The server edition is intended for local use or a private deployment. Protect a publicly reachable live translation endpoint with authentication and a per-user usage budget before connecting a paid key.
+`npm run build:demo` regenerates the standalone `demo.html` file.
+
+Embedded library and font notices are included in `THIRD-PARTY-NOTICES.txt`.
+
+## Project structure
+
+The browser interface is built with React and Next.js. Translation requests are handled by the server route, so provider configuration stays outside the client bundle.
+
+LibreTranslate can run locally without a paid API key. OpenAI requires an API key and may charge according to the API account usage.
+
+## License
+
+This project is provided for portfolio and educational use.
