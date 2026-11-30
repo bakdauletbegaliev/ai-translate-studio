@@ -123,7 +123,3 @@ Embedded library and font notices are included in `THIRD-PARTY-NOTICES.txt`.
 The browser interface is built with React and Next.js. Translation requests are handled by the server route, so provider configuration stays outside the client bundle.
 
 LibreTranslate can run locally without a paid API key. OpenAI requires an API key and may charge according to the API account usage.
-
-## License
-
-This project is provided for portfolio and educational use.
